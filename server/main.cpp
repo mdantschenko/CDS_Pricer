@@ -1,9 +1,14 @@
-#include <ql/settings.hpp>
+#include "OisCurve.hpp"
 #include <iostream>
 
-using namespace QuantLib;
-
 int main() {
-    Settings::instance().evaluationDate() = Date(2, March, 2026);
-    std::cout << "Evaluation date: " << Settings::instance().evaluationDate() << std::endl;
+    QuantLib::Settings::instance().evaluationDate() = QuantLib::Date(2, QuantLib::March, 2026);
+
+    OisCurve oisCurve({{"1W", 0.019}, {"1M", 0.0191}, {"3M", 0.0193}, {"6M", 0.0196}, {"1Y", 0.02},
+                       {"2Y", 0.0208}, {"3Y", 0.0215}, {"5Y", 0.0228}, {"7Y", 0.0238}, {"10Y", 0.0248},
+                       {"15Y", 0.0257}, {"20Y", 0.0262}, {"30Y", 0.0266}});
+
+    std::cout.precision(12);
+    for (const auto& point : oisCurve.discountFactors())
+        std::cout << point.date << "  " << point.discountFactor << std::endl;
 }
