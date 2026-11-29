@@ -9,7 +9,7 @@ find_path(QUANTLIB_INCLUDE_DIR ql/quantlib.hpp REQUIRED)
 find_path(BOOST_INCLUDE_DIR boost/shared_ptr.hpp REQUIRED)
 find_library(QUANTLIB_LIBRARY QuantLib REQUIRED)
 
-add_library(cds_core core/OisCurve.cpp)
+add_library(cds_core core/OisCurve.cpp core/CdsCurve.cpp)
 target_include_directories(cds_core PUBLIC core ${QUANTLIB_INCLUDE_DIR} ${BOOST_INCLUDE_DIR})
 target_link_libraries(cds_core PUBLIC ${QUANTLIB_LIBRARY})
 
