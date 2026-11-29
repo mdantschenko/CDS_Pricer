@@ -12,8 +12,8 @@ public:
         nlohmann::json input = nlohmann::json::parse(body);
         Date valuationDate = valuationDateFrom(input.at("valuationDate").get<std::string>());
         PricingInput pricingInput = {.valuationDate = valuationDate,
-                                     .oisRates = quotesFrom(input.at("oisRates")),
-                                     .cdsSpreads = quotesFrom(input.at("cdsSpreads")),
+                                     .oisRates = quotesFrom(input.at("oisRates"), "OIS rate"),
+                                     .cdsSpreads = quotesFrom(input.at("cdsSpreads"), "CDS spread"),
                                      .contractTerms = contractTermsFrom(input.at("contractTerms")),
                                      .contracts = contractsFrom(input.at("contracts"))};
         return pricingInput;
@@ -33,24 +33,22 @@ public:
 
 private:
     Date valuationDateFrom(const std::string& isoDate) const {
-        try {
-            Date valuationDate = DateParser::parseISO(isoDate);
-            return valuationDate;
-        } catch (const std::exception&) {
-            throw std::invalid_argument("valuation date must be a date like 2026-03-02, not '" + isoDate + "'");
-        }
+        if (isoDate.empty())
+            throw std::invalid_argument("Enter a valuation date.");
+        Date valuationDate = DateParser::parseISO(isoDate);
+        return valuationDate;
     }
 
-    std::vector<MarketQuote> quotesFrom(const nlohmann::json& quotes) const {
+    std::vector<MarketQuote> quotesFrom(const nlohmann::json& quotes, const std::string& quoteName) const {
         std::vector<MarketQuote> marketQuotes;
         for (const nlohmann::json& quote : quotes)
-            marketQuotes.push_back(quoteFrom(quote));
+            marketQuotes.push_back(quoteFrom(quote, quoteName));
         return marketQuotes;
     }
 
-    MarketQuote quoteFrom(const nlohmann::json& quote) const {
-        MarketQuote marketQuote = {.tenor = quote.at("tenor").get<std::string>(),
-                                   .value = quote.at("value").get<double>()};
+    MarketQuote quoteFrom(const nlohmann::json& quote, const std::string& quoteName) const {
+        std::string tenor = quote.at("tenor").get<std::string>();
+        MarketQuote marketQuote = {.tenor = tenor, .value = requiredNumber(quote.at("value"), quoteName + " " + tenor)};
         return marketQuote;
     }
 
@@ -62,17 +60,29 @@ private:
     }
 
     CdsContract contractFrom(const nlohmann::json& contract) const {
-        CdsContract cdsContract = {.tenor = contract.at("tenor").get<std::string>(),
-                                   .spread = contract.at("spread").get<double>()};
+        std::string tenor = contract.at("tenor").get<std::string>();
+        CdsContract cdsContract = {.tenor = tenor,
+                                   .spread = requiredNumber(contract.at("spread"), "contract spread " + tenor)};
         return cdsContract;
     }
 
     ContractTerms contractTermsFrom(const nlohmann::json& terms) const {
-        ContractTerms contractTerms = {.recoveryRate = terms.at("recoveryRate").get<double>(),
-                                       .notional = terms.at("notional").get<double>(),
+        ContractTerms contractTerms = {.recoveryRate = requiredNumber(terms.at("recoveryRate"), "recovery rate"),
+                                       .notional = requiredNumber(terms.at("notional"), "notional"),
                                        .side = protectionSideFrom(terms.at("side").get<std::string>()),
-                                       .upfront = terms.at("upfront").get<double>()};
+                                       .upfront = requiredNumber(terms.at("upfront"), "upfront")};
+        if (contractTerms.recoveryRate < 0.0 || contractTerms.recoveryRate >= 1.0)
+            throw std::invalid_argument("The recovery rate must be at least 0 % and below 100 %.");
+        if (contractTerms.notional <= 0.0)
+            throw std::invalid_argument("The notional must be greater than zero.");
         return contractTerms;
+    }
+
+    double requiredNumber(const nlohmann::json& field, const std::string& fieldName) const {
+        if (field.is_null())
+            throw std::invalid_argument("Enter a value for the " + fieldName + ".");
+        double number = field.get<double>();
+        return number;
     }
 
     Protection::Side protectionSideFrom(const std::string& side) const {

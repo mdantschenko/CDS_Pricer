@@ -21,7 +21,12 @@ class NumberFormat {
         return value.toFixed(FrontendSettings.discountFactorDecimals);
     }
 
+    numberOrEmpty(text) {
+        return text.trim() === "" ? null : Number(text);
+    }
+
     decimalFromPercent(percentText) {
-        return Number(percentText) / FrontendSettings.percent;
+        const percent = this.numberOrEmpty(percentText);
+        return percent === null ? null : percent / FrontendSettings.percent;
     }
 }

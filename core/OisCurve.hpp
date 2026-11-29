@@ -11,10 +11,15 @@ class OisCurve {
 
     ext::shared_ptr<OvernightIndex> estr;
     ext::shared_ptr<OisDiscountCurve> curve;
+    Period longestSwapTenor;
 
 public:
     explicit OisCurve(const std::vector<MarketQuote>& swapRates)
-        : estr(estrIndex()), curve(bootstrappedCurve(swapRates)) {}
+        : estr(estrIndex()), curve(bootstrappedCurve(swapRates)), longestSwapTenor(longestTenorOf(swapRates)) {}
+
+    Period longestTenor() const {
+        return longestSwapTenor;
+    }
 
     Handle<YieldTermStructure> discountCurve() const {
         Handle<YieldTermStructure> discountCurveHandle(curve);
@@ -31,6 +36,13 @@ public:
     }
 
 private:
+    Period longestTenorOf(const std::vector<MarketQuote>& swapRates) const {
+        Period longestTenor = swapRates.front().period();
+        for (const MarketQuote& swapRate : swapRates)
+            longestTenor = std::max(longestTenor, swapRate.period());
+        return longestTenor;
+    }
+
     ext::shared_ptr<OvernightIndex> estrIndex() const {
         ext::shared_ptr<OvernightIndex> overnightIndex = ext::make_shared<OvernightIndex>(
             MarketConventions::overnightIndexName, MarketConventions::overnightFixingDays,
@@ -39,10 +51,13 @@ private:
     }
 
     ext::shared_ptr<OisDiscountCurve> bootstrappedCurve(const std::vector<MarketQuote>& swapRates) const {
+        if (swapRates.empty())
+            throw std::invalid_argument("Select at least one OIS tenor.");
         std::vector<ext::shared_ptr<RateHelper>> swapHelpers = swapHelpersFor(swapRates);
         ext::shared_ptr<OisDiscountCurve> oisCurve = ext::make_shared<OisDiscountCurve>(
             MarketConventions::curveSettlementDays, MarketConventions::calendar, swapHelpers,
             MarketConventions::curveDayCounter);
+        oisCurve->enableExtrapolation();
         return oisCurve;
     }
 

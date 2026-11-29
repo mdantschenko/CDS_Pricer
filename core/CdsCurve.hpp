@@ -18,8 +18,8 @@ public:
     CdsCurve(const std::vector<MarketQuote>& spreads, double recoveryRate, const OisCurve& oisCurve,
              const CdsDates& dates)
         : recoveryRate(recoveryRate),
-          discountCurve(oisCurve.discountCurve()),
-          quarterlyDates(dates.quarterlyDatesUpToMaturity(longestTenorOf(spreads))),
+          discountCurve(discountCurveCovering(spreads, oisCurve)),
+          quarterlyDates(dates.quarterlyDatesUpToMaturity(longestSpreadOf(spreads).period())),
           curve(bootstrappedCurve(spreads)) {}
 
     Handle<DefaultProbabilityTermStructure> hazardCurve() const {
@@ -44,13 +44,24 @@ public:
     }
 
 private:
-    Period longestTenorOf(const std::vector<MarketQuote>& spreads) const {
+    MarketQuote longestSpreadOf(const std::vector<MarketQuote>& spreads) const {
         if (spreads.empty())
-            throw std::invalid_argument("CDS spreads must not be empty");
-        Period longestTenor = spreads.front().period();
+            throw std::invalid_argument("Enter at least one CDS spread.");
+        MarketQuote longestSpread = spreads.front();
         for (const MarketQuote& spread : spreads)
-            longestTenor = std::max(longestTenor, spread.period());
-        return longestTenor;
+            if (longestSpread.period() < spread.period())
+                longestSpread = spread;
+        return longestSpread;
+    }
+
+    Handle<YieldTermStructure> discountCurveCovering(const std::vector<MarketQuote>& spreads,
+                                                     const OisCurve& oisCurve) const {
+        MarketQuote longestSpread = longestSpreadOf(spreads);
+        if (oisCurve.longestTenor() < longestSpread.period())
+            throw std::invalid_argument("Select an OIS tenor at least as long as the longest CDS tenor (" +
+                                        longestSpread.tenor + ").");
+        Handle<YieldTermStructure> coveringDiscountCurve = oisCurve.discountCurve();
+        return coveringDiscountCurve;
     }
 
     ext::shared_ptr<HazardRateCurve> bootstrappedCurve(const std::vector<MarketQuote>& spreads) const {

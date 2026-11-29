@@ -21,7 +21,7 @@ class PricingForm {
     contractTerms() {
         const contractTerms = {
             recoveryRate: this.numberFormat.decimalFromPercent(this.field("recovery-rate").value),
-            notional: Number(this.field("notional").value),
+            notional: this.numberFormat.numberOrEmpty(this.field("notional").value),
             side: this.field("side").value,
             upfront: this.numberFormat.decimalFromPercent(this.field("upfront").value),
         };
