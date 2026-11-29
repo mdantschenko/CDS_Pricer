@@ -1,10 +1,13 @@
 class FrontendSettings {
     static pricingPath = "/api/price";
     static percent = 100;
+    static percentInputStep = 0.01;
     static percentDecimals = 4;
     static amountDecimals = 2;
     static discountFactorDecimals = 8;
     static numberLocale = "en-US";
+    static defaultTab = "pricing-tab";
+    static activeTabClass = "active";
 
     static defaultValuationDate = "2026-03-02";
     static defaultRecoveryRatePercent = 40;

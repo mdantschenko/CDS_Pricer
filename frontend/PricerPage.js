@@ -1,20 +1,29 @@
 class PricerPage {
-    constructor(form, client, oisCurveTable, cdsCurveTable, valuationTable, results, errorMessage) {
+    constructor(form, client, oisCurveTable, cdsCurveTable, valuationTable, errorMessage) {
         this.form = form;
         this.client = client;
         this.oisCurveTable = oisCurveTable;
         this.cdsCurveTable = cdsCurveTable;
         this.valuationTable = valuationTable;
-        this.results = results;
         this.errorMessage = errorMessage;
+        this.latestCalculation = 0;
     }
 
     async calculate() {
+        this.latestCalculation += 1;
+        const calculation = this.latestCalculation;
         try {
-            this.showResult(await this.client.price(this.form.pricingInput()));
+            const result = await this.client.price(this.form.pricingInput());
+            if (this.isLatest(calculation))
+                this.showResult(result);
         } catch (error) {
-            this.showError(error);
+            if (this.isLatest(calculation))
+                this.showError(error);
         }
+    }
+
+    isLatest(calculation) {
+        return calculation === this.latestCalculation;
     }
 
     showResult(result) {
@@ -22,11 +31,12 @@ class PricerPage {
         this.cdsCurveTable.show(result.cdsCurve);
         this.valuationTable.show(result.valuation);
         this.errorMessage.textContent = "";
-        this.results.hidden = false;
     }
 
     showError(error) {
+        this.oisCurveTable.clear();
+        this.cdsCurveTable.clear();
+        this.valuationTable.clear();
         this.errorMessage.textContent = error.message;
-        this.results.hidden = true;
     }
 }

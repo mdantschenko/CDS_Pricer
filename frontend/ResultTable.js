@@ -9,6 +9,10 @@ class ResultTable {
         this.table.innerHTML = `<thead>${this.headerRow()}</thead><tbody>${bodyRows}</tbody>`;
     }
 
+    clear() {
+        this.table.innerHTML = "";
+    }
+
     headerRow() {
         const headerCells = this.columns.map(column => `<th>${column.title}</th>`).join("");
         return `<tr>${headerCells}</tr>`;

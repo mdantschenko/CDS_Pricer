@@ -21,7 +21,7 @@ class TenorTable {
     addRow(tenor, percent) {
         const row = this.body.insertRow();
         row.insertCell().textContent = tenor;
-        row.insertCell().innerHTML = `<input type="number" step="any" value="${percent}">`;
+        row.insertCell().innerHTML = `<input type="number" step="${FrontendSettings.percentInputStep}" value="${percent}">`;
     }
 
     marketQuoteOf(row) {

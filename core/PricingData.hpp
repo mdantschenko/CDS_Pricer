@@ -64,7 +64,6 @@ struct CdsValue {
     double marketValue;
     double premiumLeg;
     double protectionLeg;
-    double legsMinusMarketValue;
     double fairSpread;
     double fairUpfront;
 };

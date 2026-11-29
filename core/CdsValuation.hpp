@@ -43,7 +43,6 @@ private:
                           .marketValue = cds->NPV(),
                           .premiumLeg = cds->couponLegNPV(),
                           .protectionLeg = cds->defaultLegNPV(),
-                          .legsMinusMarketValue = cds->couponLegNPV() + cds->defaultLegNPV() - cds->NPV(),
                           .fairSpread = cds->fairSpread(),
                           .fairUpfront = cds->fairUpfront()};
         return value;

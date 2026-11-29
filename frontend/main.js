@@ -28,19 +28,19 @@ function main() {
         new ResultColumn("Market value", value => numberFormat.amount(value.marketValue)),
         new ResultColumn("Premium leg", value => numberFormat.amount(value.premiumLeg)),
         new ResultColumn("Protection leg", value => numberFormat.amount(value.protectionLeg)),
-        new ResultColumn("Premium + protection - market value",
-                         value => numberFormat.amount(value.legsMinusMarketValue)),
         new ResultColumn("Fair spread", value => numberFormat.percent(value.fairSpread)),
         new ResultColumn("Fair upfront", value => numberFormat.percent(value.fairUpfront)),
     ]);
 
     const page = new PricerPage(form, new PricingClient(), oisCurveTable, cdsCurveTable, valuationTable,
-                                document.getElementById("results"), document.getElementById("error-message"));
+                                document.getElementById("error-message"));
 
-    document.getElementById("pricing-form").addEventListener("submit", event => {
-        event.preventDefault();
-        page.calculate();
-    });
+    const tabs = new Tabs(Array.from(document.querySelectorAll(".tab")),
+                          Array.from(document.querySelectorAll(".tab-panel")));
+    tabs.show(FrontendSettings.defaultTab);
+
+    document.getElementById("pricer").addEventListener("input", () => page.calculate());
+    page.calculate();
 }
 
 main();

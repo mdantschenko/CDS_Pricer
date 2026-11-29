@@ -24,6 +24,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     background: var(--background);
@@ -32,13 +36,13 @@ body {
 }
 
 main {
-    max-width: 1200px;
+    max-width: 1280px;
     margin: 0 auto;
     padding: 24px 16px;
 }
 
 h1 {
-    margin: 0 0 16px;
+    margin: 0;
     font-size: 22px;
 }
 
@@ -47,9 +51,45 @@ h2 {
     font-size: 15px;
 }
 
+#error-message {
+    min-height: 1.4em;
+    margin: 8px 0;
+    color: var(--error);
+}
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+    overflow-x: auto;
+}
+
+.tab {
+    padding: 8px 16px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.tab.active {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+}
+
+.tab-panel {
+    display: grid;
+    gap: 16px;
+}
+
 .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 16px;
     align-items: start;
 }
@@ -60,10 +100,6 @@ h2 {
     border-radius: 8px;
     padding: 16px;
     overflow-x: auto;
-}
-
-#results .card {
-    margin-top: 16px;
 }
 
 label {
@@ -109,20 +145,6 @@ td:first-child {
 th {
     color: var(--muted);
     font-weight: 600;
-}
-
-button {
-    margin-top: 16px;
-    padding: 8px 24px;
-    border: none;
-    border-radius: 6px;
-    background: var(--accent);
-    color: #ffffff;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-#error-message {
-    color: var(--error);
+    white-space: normal;
+    vertical-align: bottom;
 }

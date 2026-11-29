@@ -34,6 +34,8 @@ class PricingForm {
         this.field("notional").value = FrontendSettings.defaultNotional;
         this.field("side").value = FrontendSettings.defaultSide;
         this.field("upfront").value = FrontendSettings.defaultUpfrontPercent;
+        this.field("recovery-rate").step = FrontendSettings.percentInputStep;
+        this.field("upfront").step = FrontendSettings.percentInputStep;
     }
 
     field(id) {

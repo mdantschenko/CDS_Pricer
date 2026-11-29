@@ -17,7 +17,10 @@ public:
         : httpServer(httpServer), json(json), price(std::move(price)) {}
 
     void run() {
-        httpServer.set_mount_point(ServerSettings::frontendPath, ServerSettings::frontendDirectory);
+        httplib::Headers alwaysServeLatestFrontend = {
+            {ServerSettings::cacheControlHeader, ServerSettings::revalidateEveryTime}};
+        httpServer.set_mount_point(ServerSettings::frontendPath, ServerSettings::frontendDirectory,
+                                   alwaysServeLatestFrontend);
         httpServer.Post(ServerSettings::pricingPath,
                         [this](const httplib::Request& request, httplib::Response& response) {
                             answerPricingRequest(request, response);

@@ -10,7 +10,7 @@ class PricingJson {
 public:
     PricingInput readInput(const std::string& body) const {
         nlohmann::json input = nlohmann::json::parse(body);
-        Date valuationDate = DateParser::parseISO(input.at("valuationDate").get<std::string>());
+        Date valuationDate = valuationDateFrom(input.at("valuationDate").get<std::string>());
         PricingInput pricingInput = {.valuationDate = valuationDate,
                                      .oisRates = quotesFrom(input.at("oisRates")),
                                      .cdsSpreads = quotesFrom(input.at("cdsSpreads")),
@@ -32,6 +32,15 @@ public:
     }
 
 private:
+    Date valuationDateFrom(const std::string& isoDate) const {
+        try {
+            Date valuationDate = DateParser::parseISO(isoDate);
+            return valuationDate;
+        } catch (const std::exception&) {
+            throw std::invalid_argument("valuation date must be a date like 2026-03-02, not '" + isoDate + "'");
+        }
+    }
+
     std::vector<MarketQuote> quotesFrom(const nlohmann::json& quotes) const {
         std::vector<MarketQuote> marketQuotes;
         for (const nlohmann::json& quote : quotes)
@@ -115,7 +124,6 @@ private:
                                     {"marketValue", value.marketValue},
                                     {"premiumLeg", value.premiumLeg},
                                     {"protectionLeg", value.protectionLeg},
-                                    {"legsMinusMarketValue", value.legsMinusMarketValue},
                                     {"fairSpread", value.fairSpread},
                                     {"fairUpfront", value.fairUpfront}};
         return valueJson;
