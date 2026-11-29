@@ -32,14 +32,18 @@ function main() {
         new ResultColumn("Fair upfront", value => numberFormat.percent(value.fairUpfront)),
     ]);
 
-    const page = new PricerPage(form, new PricingClient(), oisCurveTable, cdsCurveTable, valuationTable,
+    const cashFlowChart = new CashFlowChart(document.getElementById("cash-flow-tenor"),
+                                            document.getElementById("quarterly-cash-flows"),
+                                            document.getElementById("cumulative-value"), numberFormat);
+
+    const page = new PricerPage(form, new PricingClient(), oisCurveTable, cdsCurveTable, valuationTable, cashFlowChart,
                                 document.getElementById("error-message"));
 
     const tabs = new Tabs(Array.from(document.querySelectorAll(".tab")),
                           Array.from(document.querySelectorAll(".tab-panel")));
     tabs.show(FrontendSettings.defaultTab);
 
-    document.getElementById("pricer").addEventListener("input", () => page.calculate());
+    document.getElementById("pricing-inputs").addEventListener("input", () => page.calculate());
     page.calculate();
 }
 

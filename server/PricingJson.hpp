@@ -20,9 +20,9 @@ public:
     }
 
     std::string writeResult(const PricingResult& result) const {
-        nlohmann::json output = {{"oisCurve", jsonOf(result.oisCurve)},
-                                 {"cdsCurve", jsonOf(result.cdsCurve)},
-                                 {"valuation", jsonOf(result.valuation)}};
+        nlohmann::json output = {{"oisCurve", discountFactorsJson(result.oisCurve)},
+                                 {"cdsCurve", defaultProbabilitiesJson(result.cdsCurve)},
+                                 {"valuation", valuationJson(result.valuation)}};
         return output.dump();
     }
 
@@ -83,33 +83,48 @@ private:
         throw std::invalid_argument("side must be BUYER or SELLER, not " + side);
     }
 
-    nlohmann::json jsonOf(const std::vector<DiscountPoint>& points) const {
+    nlohmann::json discountFactorsJson(const std::vector<DiscountPoint>& points) const {
         nlohmann::json list = nlohmann::json::array();
         for (const DiscountPoint& point : points)
-            list.push_back(jsonOf(point));
+            list.push_back(discountPointJson(point));
         return list;
     }
 
-    nlohmann::json jsonOf(const std::vector<DefaultProbabilityPoint>& points) const {
+    nlohmann::json defaultProbabilitiesJson(const std::vector<DefaultProbabilityPoint>& points) const {
         nlohmann::json list = nlohmann::json::array();
         for (const DefaultProbabilityPoint& point : points)
-            list.push_back(jsonOf(point));
+            list.push_back(defaultProbabilityPointJson(point));
         return list;
     }
 
-    nlohmann::json jsonOf(const std::vector<CdsValue>& values) const {
+    nlohmann::json valuationJson(const std::vector<CdsValue>& values) const {
         nlohmann::json list = nlohmann::json::array();
         for (const CdsValue& value : values)
-            list.push_back(jsonOf(value));
+            list.push_back(cdsValueJson(value));
         return list;
     }
 
-    nlohmann::json jsonOf(const DiscountPoint& point) const {
+    nlohmann::json expectedCashFlowsJson(const std::vector<ExpectedCashFlow>& cashFlows) const {
+        nlohmann::json list = nlohmann::json::array();
+        for (const ExpectedCashFlow& cashFlow : cashFlows)
+            list.push_back(expectedCashFlowJson(cashFlow));
+        return list;
+    }
+
+    nlohmann::json expectedCashFlowJson(const ExpectedCashFlow& cashFlow) const {
+        nlohmann::json cashFlowJson = {{"date", textOf(cashFlow.date)},
+                                       {"premium", cashFlow.premium},
+                                       {"protection", cashFlow.protection},
+                                       {"cumulativeValue", cashFlow.cumulativeValue}};
+        return cashFlowJson;
+    }
+
+    nlohmann::json discountPointJson(const DiscountPoint& point) const {
         nlohmann::json pointJson = {{"date", textOf(point.date)}, {"discountFactor", point.discountFactor}};
         return pointJson;
     }
 
-    nlohmann::json jsonOf(const DefaultProbabilityPoint& point) const {
+    nlohmann::json defaultProbabilityPointJson(const DefaultProbabilityPoint& point) const {
         nlohmann::json pointJson = {
             {"date", textOf(point.date)},
             {"survivalProbability", point.survivalProbability},
@@ -118,14 +133,15 @@ private:
         return pointJson;
     }
 
-    nlohmann::json jsonOf(const CdsValue& value) const {
+    nlohmann::json cdsValueJson(const CdsValue& value) const {
         nlohmann::json valueJson = {{"tenor", value.tenor},
                                     {"contractSpread", value.contractSpread},
                                     {"marketValue", value.marketValue},
                                     {"premiumLeg", value.premiumLeg},
                                     {"protectionLeg", value.protectionLeg},
                                     {"fairSpread", value.fairSpread},
-                                    {"fairUpfront", value.fairUpfront}};
+                                    {"fairUpfront", value.fairUpfront},
+                                    {"expectedCashFlows", expectedCashFlowsJson(value.expectedCashFlows)}};
         return valueJson;
     }
 

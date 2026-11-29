@@ -1,4 +1,3 @@
-#include "CdsCurve.hpp"
 #include "CdsValuation.hpp"
 #include "PricingServer.hpp"
 
@@ -12,7 +11,8 @@ PricingResult price(const PricingInput& input) {
     CdsCurve cdsCurve(input.cdsSpreads, input.contractTerms.recoveryRate, oisCurve, dates);
     ext::shared_ptr<PricingEngine> midPointEngine = ext::make_shared<MidPointCdsEngine>(
         cdsCurve.hazardCurve(), input.contractTerms.recoveryRate, oisCurve.discountCurve());
-    CdsValuation valuation(input.contractTerms, dates, midPointEngine);
+    ExpectedCashFlows expectedCashFlows(input.contractTerms, dates, cdsCurve, oisCurve);
+    CdsValuation valuation(input.contractTerms, dates, midPointEngine, expectedCashFlows);
 
     PricingResult result = {.oisCurve = oisCurve.discountFactors(),
                             .cdsCurve = cdsCurve.defaultProbabilities(),

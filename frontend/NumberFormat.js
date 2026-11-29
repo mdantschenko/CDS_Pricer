@@ -13,6 +13,10 @@ class NumberFormat {
         return amountText;
     }
 
+    roundedAmount(value) {
+        return value.toLocaleString(FrontendSettings.numberLocale, { maximumFractionDigits: 0 });
+    }
+
     discountFactor(value) {
         return value.toFixed(FrontendSettings.discountFactorDecimals);
     }

@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="pricer">
     <main>
         <h1>CDS Pricer</h1>
         <p id="error-message"></p>
@@ -19,12 +18,7 @@
         </nav>
 
         <section class="tab-panel" id="pricing-tab">
-            <div class="card">
-                <h2>CDS valuation</h2>
-                <table id="valuation"></table>
-            </div>
-
-            <div class="cards">
+            <div class="cards" id="pricing-inputs">
                 <div class="card">
                     <h2>OIS rates</h2>
                     <table id="ois-rates">
@@ -59,6 +53,23 @@
                     </table>
                 </div>
             </div>
+
+            <div class="card">
+                <h2>CDS valuation</h2>
+                <table id="valuation"></table>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Expected cash flows</h2>
+                    <label>CDS <select id="cash-flow-tenor"></select></label>
+                </div>
+                <p class="note">Probability-weighted and discounted to the valuation date.</p>
+                <h3>Per quarter</h3>
+                <div class="chart"><canvas id="quarterly-cash-flows"></canvas></div>
+                <h3>Cumulative value</h3>
+                <div class="chart"><canvas id="cumulative-value"></canvas></div>
+            </div>
         </section>
 
         <section class="tab-panel" id="ois-tab">
@@ -75,7 +86,7 @@
             </div>
         </section>
     </main>
-</div>
+<script src="vendor/chart.umd.min.js"></script>
 <script src="FrontendSettings.js"></script>
 <script src="NumberFormat.js"></script>
 <script src="TenorTable.js"></script>
@@ -83,6 +94,7 @@
 <script src="ResultColumn.js"></script>
 <script src="ResultTable.js"></script>
 <script src="PricingClient.js"></script>
+<script src="CashFlowChart.js"></script>
 <script src="PricerPage.js"></script>
 <script src="Tabs.js"></script>
 <script src="main.js"></script>

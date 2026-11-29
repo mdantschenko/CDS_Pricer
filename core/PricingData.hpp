@@ -58,6 +58,13 @@ struct DefaultProbabilityPoint {
     double defaultProbabilitySincePreviousDate;
 };
 
+struct ExpectedCashFlow {
+    Date date;
+    double premium;
+    double protection;
+    double cumulativeValue;
+};
+
 struct CdsValue {
     std::string tenor;
     double contractSpread;
@@ -66,6 +73,7 @@ struct CdsValue {
     double protectionLeg;
     double fairSpread;
     double fairUpfront;
+    std::vector<ExpectedCashFlow> expectedCashFlows;
 };
 
 struct PricingResult {

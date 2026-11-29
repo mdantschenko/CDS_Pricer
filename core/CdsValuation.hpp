@@ -1,6 +1,5 @@
 #pragma once
-#include "CdsDates.hpp"
-#include "PricingData.hpp"
+#include "ExpectedCashFlows.hpp"
 
 namespace cds {
 
@@ -10,10 +9,12 @@ class CdsValuation {
     ContractTerms terms;
     CdsDates dates;
     ext::shared_ptr<PricingEngine> engine;
+    ExpectedCashFlows expectedCashFlows;
 
 public:
-    CdsValuation(const ContractTerms& terms, const CdsDates& dates, const ext::shared_ptr<PricingEngine>& engine)
-        : terms(terms), dates(dates), engine(engine) {}
+    CdsValuation(const ContractTerms& terms, const CdsDates& dates, const ext::shared_ptr<PricingEngine>& engine,
+                 const ExpectedCashFlows& expectedCashFlows)
+        : terms(terms), dates(dates), engine(engine), expectedCashFlows(expectedCashFlows) {}
 
     std::vector<CdsValue> values(const std::vector<CdsContract>& contracts) const {
         std::vector<CdsValue> values;
@@ -44,7 +45,8 @@ private:
                           .premiumLeg = cds->couponLegNPV(),
                           .protectionLeg = cds->defaultLegNPV(),
                           .fairSpread = cds->fairSpread(),
-                          .fairUpfront = cds->fairUpfront()};
+                          .fairUpfront = cds->fairUpfront(),
+                          .expectedCashFlows = expectedCashFlows.forContract(contract)};
         return value;
     }
 };
