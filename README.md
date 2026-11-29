@@ -1,25 +1,87 @@
 # CDS Pricer
 
-CDS pricer in C++ with QuantLib, built like the Excel model `QuantLib-Test-CDS.xlsx`:
+A credit default swap pricer in C++20 built on [QuantLib](https://www.quantlib.org/), with a web frontend for
+exploring how CDS pricing works. Changing an OIS rate, a CDS spread or a contract term immediately updates the
+discount factors, default probabilities, CDS values and expected cash flows.
 
-| Excel sheet   | C++ class      |
-|---------------|----------------|
-| OIS_Kurve     | `OisCurve`     |
-| CDS_Kurve     | `CdsCurve`     |
-| CDS_Bewertung | `CdsValuation` |
+There is no market data feed: all rates and spreads are sample values entered in the frontend.
 
-## Setup
+![CDS Pricer](docs/screenshot.png)
+
+## Features
+
+- **OIS discount curve** with a tenor picker for the curve pillars
+- **CDS hazard rate curve** with survival and default probabilities per quarter
+- **CDS valuation**: market value, premium leg, protection leg, fair spread and fair upfront per contract
+- **Expected cash flows**: probability-weighted, discounted premium and protection payments per quarter and the
+  cumulative value over the life of the contract
+- **Live recalculation** on every input change, with an error message for invalid input
+
+## How it works
+
+**1. OIS curve: discount factors.** A payment in the future is worth less today. An OIS rate is the fixed rate
+at which the fixed and the floating leg of an overnight index swap have the same value today. Bootstrapping
+derives the discount factors implied by the OIS rates: for every date `t`, `DF(t)` is the value today of 1 EUR
+paid at `t`.
+
+**2. CDS curve: survival and default probabilities.** A quoted CDS spread is a fair spread: at inception, the
+premiums the buyer pays and the protection the buyer receives have the same value. Bootstrapping derives the
+default probabilities implied by the CDS spreads, tenor by tenor. These are risk-neutral probabilities, so they
+include the premium investors demand for bearing credit risk. The result is, for every date, the survival
+probability `S(t)`, the default probability `1 - S(t)` up to that date and the default probability within each
+quarter.
+
+**3. Valuation: premium leg against protection leg.** A CDS has two sides:
+
+- the **premium leg**, paid by the protection buyer as long as the reference entity survives:<br>
+  `notional × contract spread × accrual fraction × S(t) × DF(t)`, summed over all coupon periods, plus the
+  premium accrued up to a default
+- the **protection leg**, paid by the protection seller if the reference entity defaults:<br>
+  `notional × (1 - recovery rate) × default probability in the period × DF(t)`, summed over all periods
+
+The market value for the buyer is the protection leg minus the premium leg. The **fair spread** is the contract
+spread at which both legs are equal, the **fair upfront** is the one-off payment that makes the contract worth
+zero at its agreed spread. The **expected cash flows** chart shows both legs quarter by quarter.
+
+## Project structure
+
+```
+core/       pricing logic (curves, valuation, conventions, data)
+server/     HTTP server (cpp-httplib), JSON mapping, main.cpp
+tests/      tests of the pricer's logic
+frontend/   HTML, CSS and JavaScript; Chart.js in vendor/
+```
+
+`server/main.cpp` runs the pricing steps in this order:
+
+| Step | File | Built with |
+|---|---|---|
+| Discount curve | `core/OisCurve.hpp` | `OvernightIndex`, `OISRateHelper`, `PiecewiseYieldCurve<Discount, LogLinear>` |
+| Hazard rate curve | `core/CdsCurve.hpp` | `SpreadCdsHelper`, `PiecewiseDefaultCurve<HazardRate, BackwardFlat>` |
+| Valuation | `core/CdsValuation.hpp` | `Schedule`, `CreditDefaultSwap`, `MidPointCdsEngine` |
+| Expected cash flows | `core/ExpectedCashFlows.hpp` | survival probabilities, default probabilities and discount factors of both curves |
+
+## Build and run
+
+Requirements: a C++20 compiler, CMake, QuantLib, Boost, cpp-httplib and nlohmann/json.
+On macOS with Homebrew:
 
 ```sh
 brew install cmake quantlib cpp-httplib nlohmann-json
-```
-
-## Run
-
-```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ./build/cds_pricer
 ```
 
-Open http://localhost:8080, adjust the inputs and press **Calculate**.
+Then open http://localhost:8080.
+
+Run the tests with:
+
+```sh
+ctest --test-dir build --output-on-failure
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE). Chart.js is included under its MIT license, see
+[frontend/vendor/LICENSE-chartjs.md](frontend/vendor/LICENSE-chartjs.md).
