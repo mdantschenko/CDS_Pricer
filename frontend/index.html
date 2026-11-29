@@ -20,7 +20,13 @@
         <section class="tab-panel" id="pricing-tab">
             <div class="cards" id="pricing-inputs">
                 <div class="card">
-                    <h2>OIS rates</h2>
+                    <div class="card-header">
+                        <h2>OIS rates</h2>
+                        <details class="dropdown" id="ois-tenor-picker">
+                            <summary>Tenors</summary>
+                            <div class="tenor-choices"></div>
+                        </details>
+                    </div>
                     <table id="ois-rates">
                         <thead><tr><th>Tenor</th><th>OIS rate (%)</th></tr></thead>
                         <tbody></tbody>
@@ -90,6 +96,7 @@
 <script src="FrontendSettings.js"></script>
 <script src="NumberFormat.js"></script>
 <script src="TenorTable.js"></script>
+<script src="TenorPicker.js"></script>
 <script src="PricingForm.js"></script>
 <script src="ResultColumn.js"></script>
 <script src="ResultTable.js"></script>

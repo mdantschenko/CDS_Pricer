@@ -80,6 +80,64 @@ h3 {
     margin: 0;
 }
 
+.card:has(.dropdown) {
+    overflow: visible;
+}
+
+.card-header + table {
+    margin-top: 12px;
+}
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown summary {
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--background);
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+}
+
+.dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+.dropdown summary::after {
+    content: " \25BE";
+    color: var(--muted);
+}
+
+.tenor-choices {
+    position: absolute;
+    right: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 6px 16px;
+    margin-top: 4px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.tenor-choices label {
+    justify-content: flex-start;
+    gap: 6px;
+    margin: 0;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.tenor-choices input {
+    width: auto;
+}
+
 .note {
     margin: 4px 0 0;
     color: var(--muted);

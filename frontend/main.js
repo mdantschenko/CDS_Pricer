@@ -1,8 +1,14 @@
 function main() {
     const numberFormat = new NumberFormat();
 
+    const oisRates = new TenorTable(document.getElementById("ois-rates"), FrontendSettings.defaultOisRatesPercent,
+                                    numberFormat);
+    const oisTenorPicker = new TenorPicker(document.getElementById("ois-tenor-picker"),
+                                           FrontendSettings.defaultOisRatesPercent.map(([tenor]) => tenor),
+                                           FrontendSettings.defaultSelectedOisTenors, oisRates);
+
     const form = new PricingForm(
-        new TenorTable(document.getElementById("ois-rates"), FrontendSettings.defaultOisRatesPercent, numberFormat),
+        oisRates,
         new TenorTable(document.getElementById("cds-spreads"), FrontendSettings.defaultCdsSpreadsPercent, numberFormat),
         new TenorTable(document.getElementById("contract-spreads"), FrontendSettings.defaultContractSpreadsPercent,
                        numberFormat),

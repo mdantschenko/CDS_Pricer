@@ -6,11 +6,16 @@ class TenorTable {
     }
 
     marketQuotes() {
-        return this.rows().map(row => this.marketQuoteOf(row));
+        return this.visibleRows().map(row => this.marketQuoteOf(row));
     }
 
     cdsContracts() {
-        return this.rows().map(row => this.cdsContractOf(row));
+        return this.visibleRows().map(row => this.cdsContractOf(row));
+    }
+
+    showOnly(tenors) {
+        for (const row of this.allRows())
+            row.hidden = !tenors.includes(this.tenorOf(row));
     }
 
     showRows(rowsPercent) {
@@ -34,8 +39,12 @@ class TenorTable {
         return cdsContract;
     }
 
-    rows() {
+    allRows() {
         return Array.from(this.body.rows);
+    }
+
+    visibleRows() {
+        return this.allRows().filter(row => !row.hidden);
     }
 
     tenorOf(row) {
