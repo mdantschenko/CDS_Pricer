@@ -14,7 +14,7 @@
         <div class="cards">
             <section class="card">
                 <h2>OIS curve</h2>
-                <label>Valuation date <input type="date" id="valuation-date" value="2026-03-02"></label>
+                <label>Valuation date <input type="date" id="valuation-date"></label>
                 <table id="ois-rates">
                     <thead><tr><th>Tenor</th><th>OIS rate (%)</th></tr></thead>
                     <tbody></tbody>
@@ -31,15 +31,15 @@
 
             <section class="card">
                 <h2>CDS valuation</h2>
-                <label>Recovery rate (%) <input type="number" step="any" id="recovery-rate" value="40"></label>
-                <label>Notional <input type="number" step="any" id="notional" value="1000000"></label>
+                <label>Recovery rate (%) <input type="number" step="any" id="recovery-rate"></label>
+                <label>Notional <input type="number" step="any" id="notional"></label>
                 <label>Buyer/Seller
                     <select id="side">
                         <option>BUYER</option>
                         <option>SELLER</option>
                     </select>
                 </label>
-                <label>Upfront (%) <input type="number" step="any" id="upfront" value="0"></label>
+                <label>Upfront (%) <input type="number" step="any" id="upfront"></label>
                 <table id="contract-spreads">
                     <thead><tr><th>Tenor</th><th>Contract spread (%)</th></tr></thead>
                     <tbody></tbody>
@@ -66,6 +66,14 @@
         </section>
     </div>
 </main>
-<script src="app.js"></script>
+<script src="FrontendSettings.js"></script>
+<script src="NumberFormat.js"></script>
+<script src="TenorTable.js"></script>
+<script src="PricingForm.js"></script>
+<script src="ResultColumn.js"></script>
+<script src="ResultTable.js"></script>
+<script src="PricingClient.js"></script>
+<script src="PricerPage.js"></script>
+<script src="main.js"></script>
 </body>
 </html>

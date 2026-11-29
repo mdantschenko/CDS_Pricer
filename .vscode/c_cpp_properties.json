@@ -3,8 +3,8 @@
         {
             "name": "Mac",
             "compileCommands": "${workspaceFolder}/build/compile_commands.json",
-            "includePath": ["${workspaceFolder}/core", "/opt/homebrew/include"],
-            "cppStandard": "c++17",
+            "includePath": ["${workspaceFolder}/core", "${workspaceFolder}/server", "/opt/homebrew/include"],
+            "cppStandard": "c++20",
             "intelliSenseMode": "macos-clang-arm64"
         }
     ],

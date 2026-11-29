@@ -1,29 +1,61 @@
 #pragma once
-#include <string>
-#include <vector>
+#include <ql/quantlib.hpp>
+
+namespace cds {
+
+using namespace QuantLib;
 
 struct MarketQuote {
     std::string tenor;
     double value;
+
+    Period period() const {
+        Period tenorPeriod = PeriodParser::parse(tenor);
+        return tenorPeriod;
+    }
+
+    Handle<Quote> quote() const {
+        ext::shared_ptr<Quote> simpleQuote = ext::make_shared<SimpleQuote>(value);
+        Handle<Quote> quoteHandle(simpleQuote);
+        return quoteHandle;
+    }
 };
 
-struct DiscountPoint {
-    std::string date;
-    double discountFactor;
-};
+struct CdsContract {
+    std::string tenor;
+    double spread;
 
-struct DefaultProbabilityPoint {
-    std::string date;
-    double survivalProbability;
-    double defaultProbability;
-    double defaultProbabilitySincePreviousDate;
+    Period period() const {
+        Period tenorPeriod = PeriodParser::parse(tenor);
+        return tenorPeriod;
+    }
 };
 
 struct ContractTerms {
     double recoveryRate;
     double notional;
-    std::string side;
+    Protection::Side side;
     double upfront;
+};
+
+struct PricingInput {
+    Date valuationDate;
+    std::vector<MarketQuote> oisRates;
+    std::vector<MarketQuote> cdsSpreads;
+    ContractTerms contractTerms;
+    std::vector<CdsContract> contracts;
+};
+
+struct DiscountPoint {
+    Date date;
+    double discountFactor;
+};
+
+struct DefaultProbabilityPoint {
+    Date date;
+    double survivalProbability;
+    double defaultProbability;
+    double defaultProbabilitySincePreviousDate;
 };
 
 struct CdsValue {
@@ -32,17 +64,9 @@ struct CdsValue {
     double marketValue;
     double premiumLeg;
     double protectionLeg;
-    double check;
+    double legsMinusMarketValue;
     double fairSpread;
     double fairUpfront;
-};
-
-struct PricingInput {
-    std::string valuationDate;
-    std::vector<MarketQuote> oisRates;
-    std::vector<MarketQuote> cdsSpreads;
-    ContractTerms contract;
-    std::vector<MarketQuote> contractSpreads;
 };
 
 struct PricingResult {
@@ -50,3 +74,5 @@ struct PricingResult {
     std::vector<DefaultProbabilityPoint> cdsCurve;
     std::vector<CdsValue> valuation;
 };
+
+}
