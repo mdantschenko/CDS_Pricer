@@ -45,7 +45,7 @@
                     <h2>Valuation date &amp; contract terms</h2>
                     <label>Valuation date <input type="date" id="valuation-date"></label>
                     <label>Recovery rate (%) <input type="number" step="any" id="recovery-rate"></label>
-                    <label>Notional <input type="number" step="any" id="notional"></label>
+                    <label>Notional (EUR) <input type="number" step="any" id="notional"></label>
                     <label>Buyer/Seller
                         <select id="side">
                             <option>BUYER</option>
@@ -67,9 +67,9 @@
 
             <div class="card">
                 <h2>Sensitivities</h2>
-                <h3>CS01: CDS market spread +1 bp</h3>
+                <h3>CS01 (EUR): CDS market spread +1 bp</h3>
                 <table id="cs01"></table>
-                <h3>IR01: OIS rate +1 bp</h3>
+                <h3>IR01 (EUR): OIS rate +1 bp</h3>
                 <table id="ir01"></table>
             </div>
 
@@ -78,7 +78,7 @@
                     <h2>Expected cash flows</h2>
                     <label>CDS <select id="cash-flow-tenor"></select></label>
                 </div>
-                <p class="note">Probability-weighted and discounted to the valuation date.</p>
+                <p class="note">Probability-weighted and discounted to the valuation date, in EUR.</p>
                 <h3>Per quarter</h3>
                 <div class="chart"><canvas id="quarterly-cash-flows"></canvas></div>
                 <h3>Cumulative value</h3>

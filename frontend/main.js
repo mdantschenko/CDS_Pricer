@@ -31,9 +31,9 @@ function main() {
     const valuationTable = new ResultTable(document.getElementById("valuation"), [
         new ResultColumn("Tenor", value => value.tenor),
         new ResultColumn("Contract spread", value => numberFormat.percent(value.contractSpread)),
-        new ResultColumn("Market value", value => numberFormat.amount(value.marketValue)),
-        new ResultColumn("Premium leg", value => numberFormat.amount(value.premiumLeg)),
-        new ResultColumn("Protection leg", value => numberFormat.amount(value.protectionLeg)),
+        new ResultColumn("Market value (EUR)", value => numberFormat.amount(value.marketValue)),
+        new ResultColumn("Premium leg (EUR)", value => numberFormat.amount(value.premiumLeg)),
+        new ResultColumn("Protection leg (EUR)", value => numberFormat.amount(value.protectionLeg)),
         new ResultColumn("Fair spread", value => numberFormat.percent(value.fairSpread)),
         new ResultColumn("Fair upfront", value => numberFormat.percent(value.fairUpfront)),
     ]);
