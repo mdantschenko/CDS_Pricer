@@ -20,11 +20,22 @@ public:
         : recoveryRate(recoveryRate),
           discountCurve(discountCurveCovering(spreads, oisCurve)),
           quarterlyDates(dates.quarterlyDatesUpToMaturity(longestSpreadOf(spreads).period())),
-          curve(bootstrappedCurve(spreads)) {}
+          curve(bootstrappedCurve(spreads, dates.curveReferenceDate())) {}
 
     Handle<DefaultProbabilityTermStructure> hazardCurve() const {
         Handle<DefaultProbabilityTermStructure> hazardCurveHandle(curve);
         return hazardCurveHandle;
+    }
+
+    std::vector<Date> nodeDates() const {
+        return curve->dates();
+    }
+
+    ext::shared_ptr<PricingEngine> pricingEngine() const {
+        ext::shared_ptr<PricingEngine> isdaEngine =
+            ext::make_shared<IsdaCdsEngine>(hazardCurve(), recoveryRate, discountCurve, false, IsdaCdsEngine::Taylor,
+                                            IsdaCdsEngine::HalfDayBias, IsdaCdsEngine::Piecewise);
+        return isdaEngine;
     }
 
     std::vector<DefaultProbabilityPoint> defaultProbabilities() const {
@@ -64,11 +75,11 @@ private:
         return coveringDiscountCurve;
     }
 
-    ext::shared_ptr<HazardRateCurve> bootstrappedCurve(const std::vector<MarketQuote>& spreads) const {
+    ext::shared_ptr<HazardRateCurve> bootstrappedCurve(const std::vector<MarketQuote>& spreads,
+                                                       const Date& referenceDate) const {
         std::vector<ext::shared_ptr<DefaultProbabilityHelper>> spreadHelpers = spreadHelpersFor(spreads);
-        ext::shared_ptr<HazardRateCurve> hazardRateCurve = ext::make_shared<HazardRateCurve>(
-            MarketConventions::curveSettlementDays, MarketConventions::calendar, spreadHelpers,
-            MarketConventions::curveDayCounter);
+        ext::shared_ptr<HazardRateCurve> hazardRateCurve =
+            ext::make_shared<HazardRateCurve>(referenceDate, spreadHelpers, MarketConventions::curveDayCounter);
         return hazardRateCurve;
     }
 
@@ -83,11 +94,12 @@ private:
     ext::shared_ptr<DefaultProbabilityHelper> spreadHelperFor(const MarketQuote& spread) const {
         Date defaultStartDate;
         ext::shared_ptr<DefaultProbabilityHelper> spreadHelper = ext::make_shared<SpreadCdsHelper>(
-            spread.quote(), spread.period(), MarketConventions::cdsSettlementDays, MarketConventions::calendar,
+            spread.quote(), spread.period(), MarketConventions::cdsSettlementDays, MarketConventions::cdsCalendar,
             MarketConventions::cdsCouponFrequency, MarketConventions::cdsPaymentConvention,
             MarketConventions::cdsDateRule, MarketConventions::cdsDayCounter, recoveryRate, discountCurve,
             MarketConventions::cdsSettlesAccrual, MarketConventions::cdsPaysAtDefaultTime, defaultStartDate,
-            MarketConventions::cdsLastPeriodDayCounter);
+            MarketConventions::cdsLastPeriodDayCounter, MarketConventions::cdsRebatesAccrual,
+            MarketConventions::cdsPricingModel);
         return spreadHelper;
     }
 };

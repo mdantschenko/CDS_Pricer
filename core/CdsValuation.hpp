@@ -38,8 +38,9 @@ private:
         ext::shared_ptr<CreditDefaultSwap> cds = ext::make_shared<CreditDefaultSwap>(
             terms.side, terms.notional, terms.upfront, contract.spread, schedule,
             MarketConventions::cdsPaymentConvention, MarketConventions::cdsDayCounter,
-            MarketConventions::cdsSettlesAccrual, MarketConventions::cdsPaysAtDefaultTime, schedule.startDate(),
-            defaultUpfrontDate, defaultClaim, MarketConventions::cdsLastPeriodDayCounter);
+            MarketConventions::cdsSettlesAccrual, MarketConventions::cdsPaysAtDefaultTime, dates.protectionStart(),
+            defaultUpfrontDate, defaultClaim, MarketConventions::cdsLastPeriodDayCounter,
+            MarketConventions::cdsRebatesAccrual);
         cds->setPricingEngine(engine);
         return cds;
     }
@@ -49,11 +50,11 @@ private:
         CdsValue value = {.tenor = contract.tenor,
                           .contractSpread = contract.spread,
                           .marketValue = cds->NPV(),
-                          .premiumLeg = cds->couponLegNPV(),
+                          .premiumLeg = cds->couponLegNPV() + cds->accrualRebateNPV(),
                           .protectionLeg = cds->defaultLegNPV(),
                           .fairSpread = cds->fairSpread(),
                           .fairUpfront = cds->fairUpfront(),
-                          .expectedCashFlows = expectedCashFlows.forContract(contract)};
+                          .expectedCashFlows = expectedCashFlows.forSwap(*cds)};
         return value;
     }
 };

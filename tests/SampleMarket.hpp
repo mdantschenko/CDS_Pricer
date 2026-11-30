@@ -28,12 +28,10 @@ public:
                                  const std::vector<CdsContract>& contracts) const {
         Settings::instance().evaluationDate() = valuationDate;
         CdsDates dates(valuationDate);
-        OisCurve oisCurve(oisRates());
+        OisCurve oisCurve(oisRates(), dates.curveReferenceDate());
         CdsCurve cdsCurve(cdsSpreads(), terms.recoveryRate, oisCurve, dates);
-        ext::shared_ptr<PricingEngine> midPointEngine = ext::make_shared<MidPointCdsEngine>(
-            cdsCurve.hazardCurve(), terms.recoveryRate, oisCurve.discountCurve());
-        ExpectedCashFlows expectedCashFlows(terms, dates, cdsCurve, oisCurve);
-        CdsValuation valuation(terms, dates, midPointEngine, expectedCashFlows);
+        ExpectedCashFlows expectedCashFlows(terms, cdsCurve, oisCurve);
+        CdsValuation valuation(terms, dates, cdsCurve.pricingEngine(), expectedCashFlows);
         std::vector<CdsValue> contractValues = valuation.values(contracts);
         return contractValues;
     }

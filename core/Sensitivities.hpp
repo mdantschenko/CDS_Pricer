@@ -50,12 +50,10 @@ private:
 
     std::vector<double> marketValuesFor(const std::vector<MarketQuote>& oisRates,
                                         const std::vector<MarketQuote>& cdsSpreads) const {
-        OisCurve oisCurve(oisRates);
+        OisCurve oisCurve(oisRates, dates.curveReferenceDate());
         CdsCurve cdsCurve(cdsSpreads, input.contractTerms.recoveryRate, oisCurve, dates);
-        ext::shared_ptr<PricingEngine> midPointEngine = ext::make_shared<MidPointCdsEngine>(
-            cdsCurve.hazardCurve(), input.contractTerms.recoveryRate, oisCurve.discountCurve());
-        ExpectedCashFlows expectedCashFlows(input.contractTerms, dates, cdsCurve, oisCurve);
-        CdsValuation valuation(input.contractTerms, dates, midPointEngine, expectedCashFlows);
+        ExpectedCashFlows expectedCashFlows(input.contractTerms, cdsCurve, oisCurve);
+        CdsValuation valuation(input.contractTerms, dates, cdsCurve.pricingEngine(), expectedCashFlows);
         return valuation.marketValues(input.contracts);
     }
 

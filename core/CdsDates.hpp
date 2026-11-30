@@ -11,10 +11,23 @@ class CdsDates {
 public:
     explicit CdsDates(const Date& valuationDate) : valuationDate(valuationDate) {}
 
+    Date curveReferenceDate() const {
+        return valuationDate;
+    }
+
+    Date protectionStart() const {
+        return valuationDate + MarketConventions::cdsSettlementDays;
+    }
+
     Schedule paymentScheduleFor(const Period& tenor) const {
-        Schedule paymentSchedule(valuationDate, maturityFor(tenor), couponPeriod(), MarketConventions::calendar,
-                                 MarketConventions::cdsPaymentConvention, MarketConventions::cdsMaturityConvention,
-                                 MarketConventions::cdsDateRule, MarketConventions::cdsEndOfMonth);
+        Schedule paymentSchedule = MakeSchedule()
+                                       .from(protectionStart())
+                                       .to(maturityFor(tenor))
+                                       .withFrequency(MarketConventions::cdsCouponFrequency)
+                                       .withCalendar(MarketConventions::cdsCalendar)
+                                       .withConvention(MarketConventions::cdsPaymentConvention)
+                                       .withTerminationDateConvention(MarketConventions::cdsMaturityConvention)
+                                       .withRule(MarketConventions::cdsDateRule);
         return paymentSchedule;
     }
 
@@ -31,14 +44,12 @@ private:
     }
 
     Date nextRollDate() const {
-        Date rollDateOfThisMonth(MarketConventions::cdsRollDay, valuationDate.month(), valuationDate.year());
-        Date rollDateOfNextMonth = rollDateOfThisMonth + 1 * Months;
-        bool rollDateOfThisMonthHasPassed = valuationDate.dayOfMonth() >= MarketConventions::cdsRollDay;
-        return rollDateOfThisMonthHasPassed ? rollDateOfNextMonth : rollDateOfThisMonth;
+        Date lastRollDate = previousTwentieth(valuationDate, MarketConventions::cdsDateRule);
+        return lastRollDate + couponPeriod();
     }
 
     Date maturityFor(const Period& tenor) const {
-        return nextRollDate() + tenor;
+        return cdsMaturity(valuationDate, tenor, MarketConventions::cdsDateRule);
     }
 };
 
