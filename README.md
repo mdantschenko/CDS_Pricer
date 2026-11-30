@@ -13,6 +13,8 @@ There is no market data feed: all rates and spreads are sample values entered in
 - **OIS discount curve** with a tenor picker for the curve pillars
 - **CDS hazard rate curve** with survival and default probabilities per quarter
 - **CDS valuation**: market value, premium leg, protection leg, fair spread and fair upfront per contract
+- **Sensitivities**: bucketed CS01 and IR01 per contract, i.e. the change in market value when a single CDS spread
+  or OIS rate pillar rises by 1 bp, with the total over all pillars
 - **Expected cash flows**: probability-weighted, discounted premium and protection payments per quarter and the
   cumulative value over the life of the contract
 - **Live recalculation** on every input change, with an error message for invalid input
@@ -60,6 +62,7 @@ frontend/   HTML, CSS and JavaScript; Chart.js in vendor/
 | Hazard rate curve | `core/CdsCurve.hpp` | `SpreadCdsHelper`, `PiecewiseDefaultCurve<HazardRate, BackwardFlat>` |
 | Valuation | `core/CdsValuation.hpp` | `Schedule`, `CreditDefaultSwap`, `MidPointCdsEngine` |
 | Expected cash flows | `core/ExpectedCashFlows.hpp` | survival probabilities, default probabilities and discount factors of both curves |
+| Sensitivities | `core/Sensitivities.hpp` | bump one pillar by 1 bp, bootstrap both curves again, revalue all contracts |
 
 ## Build and run
 
