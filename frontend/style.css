@@ -239,6 +239,10 @@ td:first-child {
     text-align: left;
 }
 
+td.total {
+    font-weight: 600;
+}
+
 th {
     color: var(--muted);
     font-weight: 600;

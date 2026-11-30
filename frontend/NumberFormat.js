@@ -13,6 +13,12 @@ class NumberFormat {
         return amountText;
     }
 
+    sensitivity(value) {
+        const rounded = Number(value.toFixed(FrontendSettings.amountDecimals));
+        const withoutNegativeZero = rounded === 0 ? 0 : rounded;
+        return this.amount(withoutNegativeZero);
+    }
+
     roundedAmount(value) {
         return value.toLocaleString(FrontendSettings.numberLocale, { maximumFractionDigits: 0 });
     }

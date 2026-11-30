@@ -42,8 +42,11 @@ function main() {
                                             document.getElementById("quarterly-cash-flows"),
                                             document.getElementById("cumulative-value"), numberFormat);
 
-    const page = new PricerPage(form, new PricingClient(), oisCurveTable, cdsCurveTable, valuationTable, cashFlowChart,
-                                document.getElementById("error-message"));
+    const cs01Table = new SensitivityTable(document.getElementById("cs01"), numberFormat);
+    const ir01Table = new SensitivityTable(document.getElementById("ir01"), numberFormat);
+
+    const page = new PricerPage(form, new PricingClient(), oisCurveTable, cdsCurveTable, valuationTable, cs01Table,
+                                ir01Table, cashFlowChart, document.getElementById("error-message"));
 
     const tabs = new Tabs(Array.from(document.querySelectorAll(".tab")),
                           Array.from(document.querySelectorAll(".tab-panel")));
