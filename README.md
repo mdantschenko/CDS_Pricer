@@ -1,5 +1,7 @@
 # CDS Pricer
 
+[![CI](https://github.com/mdantschenko/CDS_Pricer/actions/workflows/ci.yml/badge.svg)](https://github.com/mdantschenko/CDS_Pricer/actions/workflows/ci.yml)
+
 A credit default swap pricer in C++20 built on [QuantLib](https://www.quantlib.org/), with a web frontend for
 exploring how CDS pricing works. Changing an OIS rate, a CDS spread or a contract term immediately updates the
 discount factors, default probabilities, CDS values and expected cash flows.
