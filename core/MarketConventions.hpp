@@ -27,6 +27,8 @@ struct MarketConventions {
     static inline const DayCounter cdsLastPeriodDayCounter = Actual360(true);
     static constexpr bool cdsSettlesAccrual = true;
     static constexpr bool cdsPaysAtDefaultTime = true;
+
+    static constexpr double sensitivityBump = 0.0001;
 };
 
 }

@@ -23,6 +23,13 @@ public:
         return values;
     }
 
+    std::vector<double> marketValues(const std::vector<CdsContract>& contracts) const {
+        std::vector<double> marketValues;
+        for (const CdsContract& contract : contracts)
+            marketValues.push_back(creditDefaultSwapFor(contract)->NPV());
+        return marketValues;
+    }
+
 private:
     ext::shared_ptr<CreditDefaultSwap> creditDefaultSwapFor(const CdsContract& contract) const {
         Schedule schedule = dates.paymentScheduleFor(contract.period());

@@ -76,10 +76,23 @@ struct CdsValue {
     std::vector<ExpectedCashFlow> expectedCashFlows;
 };
 
+struct ContractSensitivity {
+    std::string tenor;
+    std::vector<double> perPillar;
+    double total;
+};
+
+struct SensitivityMatrix {
+    std::vector<std::string> pillars;
+    std::vector<ContractSensitivity> contracts;
+};
+
 struct PricingResult {
     std::vector<DiscountPoint> oisCurve;
     std::vector<DefaultProbabilityPoint> cdsCurve;
     std::vector<CdsValue> valuation;
+    SensitivityMatrix cs01;
+    SensitivityMatrix ir01;
 };
 
 }

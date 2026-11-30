@@ -22,7 +22,9 @@ public:
     std::string writeResult(const PricingResult& result) const {
         nlohmann::json output = {{"oisCurve", discountFactorsJson(result.oisCurve)},
                                  {"cdsCurve", defaultProbabilitiesJson(result.cdsCurve)},
-                                 {"valuation", valuationJson(result.valuation)}};
+                                 {"valuation", valuationJson(result.valuation)},
+                                 {"cs01", sensitivityMatrixJson(result.cs01)},
+                                 {"ir01", sensitivityMatrixJson(result.ir01)}};
         return output.dump();
     }
 
@@ -153,6 +155,20 @@ private:
                                     {"fairUpfront", value.fairUpfront},
                                     {"expectedCashFlows", expectedCashFlowsJson(value.expectedCashFlows)}};
         return valueJson;
+    }
+
+    nlohmann::json sensitivityMatrixJson(const SensitivityMatrix& matrix) const {
+        nlohmann::json contracts = nlohmann::json::array();
+        for (const ContractSensitivity& contract : matrix.contracts)
+            contracts.push_back(contractSensitivityJson(contract));
+        nlohmann::json matrixJson = {{"pillars", matrix.pillars}, {"contracts", contracts}};
+        return matrixJson;
+    }
+
+    nlohmann::json contractSensitivityJson(const ContractSensitivity& contract) const {
+        nlohmann::json contractJson = {
+            {"tenor", contract.tenor}, {"perPillar", contract.perPillar}, {"total", contract.total}};
+        return contractJson;
     }
 
     std::string textOf(const Date& date) const {

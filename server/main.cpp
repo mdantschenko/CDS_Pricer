@@ -1,5 +1,5 @@
-#include "CdsValuation.hpp"
 #include "PricingServer.hpp"
+#include "Sensitivities.hpp"
 
 using namespace cds;
 
@@ -13,10 +13,13 @@ PricingResult price(const PricingInput& input) {
         cdsCurve.hazardCurve(), input.contractTerms.recoveryRate, oisCurve.discountCurve());
     ExpectedCashFlows expectedCashFlows(input.contractTerms, dates, cdsCurve, oisCurve);
     CdsValuation valuation(input.contractTerms, dates, midPointEngine, expectedCashFlows);
+    Sensitivities sensitivities(input);
 
     PricingResult result = {.oisCurve = oisCurve.discountFactors(),
                             .cdsCurve = cdsCurve.defaultProbabilities(),
-                            .valuation = valuation.values(input.contracts)};
+                            .valuation = valuation.values(input.contracts),
+                            .cs01 = sensitivities.cs01(),
+                            .ir01 = sensitivities.ir01()};
     return result;
 }
 
