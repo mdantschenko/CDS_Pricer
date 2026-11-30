@@ -76,6 +76,20 @@ cmake --build build
 ./build/cds_pricer
 ```
 
+On Windows with [vcpkg](https://vcpkg.io/) and MinGW-w64 GCC (which includes Ninja), in PowerShell:
+
+```powershell
+C:\vcpkg\vcpkg.exe install quantlib cpp-httplib nlohmann-json --triplet x64-mingw-static --host-triplet x64-mingw-static
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ `
+  -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake `
+  -DVCPKG_TARGET_TRIPLET=x64-mingw-static
+cmake --build build
+.\build\cds_pricer.exe
+```
+
+Update vcpkg first with `git -C C:\vcpkg pull`: with QuantLib 1.40, a CDS at the market spread is off by one day of
+premium, while 1.44 prices it at zero.
+
 Then open http://localhost:8080.
 
 Run the tests with:
