@@ -2,6 +2,7 @@
 #include "CdsDatesTest.hpp"
 #include "EmptyInputTest.hpp"
 #include "ExpectedCashFlowsTest.hpp"
+#include "SensitivitiesTest.hpp"
 
 using namespace cds;
 
@@ -14,6 +15,7 @@ int main() {
     ExpectedCashFlowsTest(market, report).run();
     CdsDatesTest(report).run();
     EmptyInputTest(json, report).run();
+    SensitivitiesTest(market, report).run();
 
     return report.exitCode();
 }

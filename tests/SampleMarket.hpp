@@ -1,5 +1,5 @@
 #pragma once
-#include "CdsValuation.hpp"
+#include "Sensitivities.hpp"
 
 namespace cds {
 
@@ -36,6 +36,18 @@ public:
         CdsValuation valuation(terms, dates, midPointEngine, expectedCashFlows);
         std::vector<CdsValue> contractValues = valuation.values(contracts);
         return contractValues;
+    }
+
+    Sensitivities sensitivities(const Date& valuationDate, const ContractTerms& terms,
+                                const std::vector<CdsContract>& contracts) const {
+        Settings::instance().evaluationDate() = valuationDate;
+        PricingInput input = {.valuationDate = valuationDate,
+                              .oisRates = oisRates(),
+                              .cdsSpreads = cdsSpreads(),
+                              .contractTerms = terms,
+                              .contracts = contracts};
+        Sensitivities contractSensitivities(input);
+        return contractSensitivities;
     }
 };
 
