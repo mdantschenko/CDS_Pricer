@@ -45,6 +45,12 @@ The market value for the buyer is the protection leg minus the premium leg. The 
 spread at which both legs are equal, the **fair upfront** is the one-off payment that makes the contract worth
 zero at its agreed spread. The **expected cash flows** chart shows both legs quarter by quarter.
 
+**Standard contract dates.** Contracts follow the ISDA standard conventions. Coupons are paid quarterly on the 20th
+of March, June, September and December. Maturities roll only twice a year, on 20 March and 20 September: a 5Y
+contract traded on 2 March 2026 matures on 20 December 2030, one traded on 20 March 2026 on 20 June 2031. The first
+coupon accrues from the last coupon date before the trade, and the buyer gets the premium accrued before the trade
+back at settlement. Both the calibration and the valuation use QuantLib's ISDA standard model (`IsdaCdsEngine`).
+
 ## Project structure
 
 ```
@@ -59,9 +65,10 @@ frontend/   HTML, CSS and JavaScript; Chart.js in vendor/
 | Step | File | Built with |
 |---|---|---|
 | Discount curve | `core/OisCurve.hpp` | `OvernightIndex`, `OISRateHelper`, `PiecewiseYieldCurve<Discount, LogLinear>` |
-| Hazard rate curve | `core/CdsCurve.hpp` | `SpreadCdsHelper`, `PiecewiseDefaultCurve<HazardRate, BackwardFlat>` |
-| Valuation | `core/CdsValuation.hpp` | `Schedule`, `CreditDefaultSwap`, `MidPointCdsEngine` |
-| Expected cash flows | `core/ExpectedCashFlows.hpp` | survival probabilities, default probabilities and discount factors of both curves |
+| Contract dates | `core/CdsDates.hpp` | `cdsMaturity`, `MakeSchedule` with `DateGeneration::CDS2015` |
+| Hazard rate curve | `core/CdsCurve.hpp` | `SpreadCdsHelper` (ISDA model), `PiecewiseDefaultCurve<HazardRate, BackwardFlat>` |
+| Valuation | `core/CdsValuation.hpp` | `CreditDefaultSwap`, `IsdaCdsEngine` |
+| Expected cash flows | `core/ExpectedCashFlows.hpp` | the `IsdaCdsEngine` formulas, split into coupon periods |
 | Sensitivities | `core/Sensitivities.hpp` | bump one pillar by 1 bp, bootstrap both curves again, revalue all contracts |
 
 ## Build and run
