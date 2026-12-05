@@ -1,5 +1,5 @@
 class FrontendSettings {
-    static pricingPath = "/api/price";
+    static pricingPath = "api/price";
     static percent = 100;
     static percentInputStep = 0.01;
     static percentDecimals = 4;
